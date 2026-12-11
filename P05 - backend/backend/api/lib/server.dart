@@ -7,9 +7,11 @@ import 'config/app_config.dart';
 
 import 'database/postgres/postgres_database.dart';
 
-import 'repositories/users_repository.dart';
+import 'repositories/personajes_repository.dart';
+import 'repositories/habilidades_repository.dart';
 
-import 'services/users_service.dart';
+import 'services/personajes_service.dart';
+import 'services/habilidades_service.dart';
 
 
 // ===================================
@@ -134,18 +136,27 @@ Future<HttpServer> startServer() async {
   await _runtime.connect();
 
   // Crear repositorios.
-  final usersRepository = UsersRepository(
+  final personajesRepository = PersonajesRepository(
+    _runtime.postgres,
+  );
+
+  final habilidadesRepository = HabilidadesRepository(
     _runtime.postgres,
   );
 
   // Crear servicios.
-  final usersService = UsersService(
-    usersRepository,
+  final personajesService = PersonajesService(
+    personajesRepository,
+  );
+
+  final habilidadesService = HabilidadesService(
+    habilidadesRepository,
   );
 
   // Construir el handler.
   final handler = createHandler(
-    usersService: usersService
+    personajesService: personajesService,
+    habilidadesService: habilidadesService,
   );
 
   // Iniciar servidor HTTP.

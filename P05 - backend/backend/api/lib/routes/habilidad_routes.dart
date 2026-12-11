@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,7 +5,7 @@ import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../services/users_service.dart';
+import '../services/habilidades_service.dart';
 import '../utils/json_response.dart';
 
 
@@ -14,23 +13,23 @@ import '../utils/json_response.dart';
 // REGISTRO DE RUTAS
 // ===================================
 
-void registerUserRoutes(
+void registerHabilidadRoutes(
   Router router,
-  UsersService service,
+  HabilidadesService service,
 ) {
 
   // ---------------------------------
-  // GET /api/users
-  // Obtener todos los usuarios.
+  // GET /api/habilidades
+  // Obtener todas las habilidades.
   // ---------------------------------
 
-  router.get('/api/users', (Request request) async {
+  router.get('/api/habilidades', (Request request) async {
     try {
-      final users = await service.getAllUsers();
+      final habilidades = await service.getAllHabilidades();
 
       return jsonResponse({
-        'total': users.length,
-        'data': users.map((user) => user.toJson()).toList(),
+        'total': habilidades.length,
+        'data': habilidades.map((habilidad) => habilidad.toJson()).toList(),
       });
 
     } catch (error) {
@@ -40,17 +39,17 @@ void registerUserRoutes(
 
 
   // ---------------------------------
-  // GET /api/users/:id
-  // Obtener un usuario por ID.
+  // GET /api/habilidades/:id
+  // Obtener habilidades por ID.
   // ---------------------------------
 
-  router.get('/api/users/<id>', (
+  router.get('/api/habilidades/<id>', (
     Request request,
     String id,
   ) async {
-    final userId = int.tryParse(id);
+    final personajeId = int.tryParse(id);
 
-    if (userId == null) {
+    if (personajeId == null) {
       return jsonResponse(
         {'error': 'El identificador no es válido.'},
         statusCode: 400,
@@ -58,17 +57,17 @@ void registerUserRoutes(
     }
 
     try {
-      final user = await service.getUserById(userId);
+      final habilidad = await service.getHabilidadById(personajeId);
 
-      if (user == null) {
+      if (habilidad == null) {
         return jsonResponse(
-          {'error': 'Usuario no encontrado.'},
+          {'error': 'Habilidades no encontradas.'},
           statusCode: 404,
         );
       }
 
       return jsonResponse({
-        'data': user.toJson(),
+        'data': habilidad.toJson(),
       });
 
     } on ArgumentError catch (error) {
@@ -84,11 +83,11 @@ void registerUserRoutes(
 
 
   // ---------------------------------
-  // POST /api/users
-  // Crear un usuario.
+  // POST /api/habilidades
+  // Crear habilidades.
   // ---------------------------------
 
-  router.post('/api/users', (Request request) async {
+  router.post('/api/habilidades', (Request request) async {
     final parsed = await _readJsonBody(request);
 
     if (parsed.errorResponse != null) {
@@ -97,27 +96,40 @@ void registerUserRoutes(
 
     final body = parsed.data!;
 
-    final name = body['name'];
-    final email = body['email'];
+    final personajeId = body['personajeId'];
+    final pasiva = body['pasiva'];
+    final q = body['q'];
+    final w = body['w'];
+    final e = body['e'];
+    final r = body['r'];
 
-    if (name is! String || email is! String) {
+    if (personajeId is! int ||
+        pasiva is! Map<String, dynamic> ||
+        q is! Map<String, dynamic> ||
+        w is! Map<String, dynamic> ||
+        e is! Map<String, dynamic> ||
+        r is! Map<String, dynamic>) {
       return jsonResponse(
-        {'error': 'Los campos name y email son obligatorios.'},
+        {'error': 'Los campos de las habilidades no son válidos.'},
         statusCode: 400,
       );
     }
 
     try {
-      final user = await service.createUser(
-        name: name,
-        email: email,
+      final habilidad = await service.createHabilidad(
+        personajeId: personajeId,
+        pasiva: pasiva,
+        q: q,
+        w: w,
+        e: e,
+        r: r,
       );
 
       return jsonResponse(
-        {'data': user.toJson()},
+        {'data': habilidad.toJson()},
         statusCode: 201,
         headers: {
-          'location': '/api/users/${user.id}',
+          'location': '/api/habilidades/${habilidad.personajeId}',
         },
       );
 
@@ -134,17 +146,17 @@ void registerUserRoutes(
 
 
   // ---------------------------------
-  // PUT /api/users/:id
-  // Actualizar un usuario.
+  // PUT /api/habilidades/:id
+  // Actualizar habilidades.
   // ---------------------------------
 
-  router.put('/api/users/<id>', (
+  router.put('/api/habilidades/<id>', (
     Request request,
     String id,
   ) async {
-    final userId = int.tryParse(id);
+    final personajeId = int.tryParse(id);
 
-    if (userId == null) {
+    if (personajeId == null) {
       return jsonResponse(
         {'error': 'El identificador no es válido.'},
         statusCode: 400,
@@ -159,32 +171,42 @@ void registerUserRoutes(
 
     final body = parsed.data!;
 
-    final name = body['name'];
-    final email = body['email'];
+    final pasiva = body['pasiva'];
+    final q = body['q'];
+    final w = body['w'];
+    final e = body['e'];
+    final r = body['r'];
 
-    if (name is! String || email is! String) {
+    if (pasiva is! Map<String, dynamic> ||
+        q is! Map<String, dynamic> ||
+        w is! Map<String, dynamic> ||
+        e is! Map<String, dynamic> ||
+        r is! Map<String, dynamic>) {
       return jsonResponse(
-        {'error': 'Los campos name y email son obligatorios.'},
+        {'error': 'Los campos de las habilidades no son válidos.'},
         statusCode: 400,
       );
     }
 
     try {
-      final user = await service.updateUser(
-        id: userId,
-        name: name,
-        email: email,
+      final habilidad = await service.updateHabilidad(
+        id: personajeId,
+        pasiva: pasiva,
+        q: q,
+        w: w,
+        e: e,
+        r: r,
       );
 
-      if (user == null) {
+      if (habilidad == null) {
         return jsonResponse(
-          {'error': 'Usuario no encontrado.'},
+          {'error': 'Habilidades no encontradas.'},
           statusCode: 404,
         );
       }
 
       return jsonResponse({
-        'data': user.toJson(),
+        'data': habilidad.toJson(),
       });
 
     } on ArgumentError catch (error) {
@@ -219,7 +241,6 @@ Future<_JsonBodyResult> _readJsonBody(
   Request request,
 ) async {
 
-  // Comprobar Content-Type.
   final contentType = request.headers['content-type'] ?? '';
 
   if (!contentType.toLowerCase().contains('application/json')) {
@@ -231,7 +252,6 @@ Future<_JsonBodyResult> _readJsonBody(
     );
   }
 
-  // Decodificar JSON.
   dynamic decoded;
 
   try {
@@ -246,7 +266,6 @@ Future<_JsonBodyResult> _readJsonBody(
     );
   }
 
-  // Comprobar que sea un objeto JSON.
   if (decoded is! Map<String, dynamic>) {
     return _JsonBodyResult.failure(
       jsonResponse(
@@ -265,19 +284,26 @@ Future<_JsonBodyResult> _readJsonBody(
 // ===================================
 
 Response _handleError(Object error) {
-  stderr.writeln('Error en UsersRepository/UsersService: $error');
+  stderr.writeln(
+    'Error en HabilidadesRepository/HabilidadesService: $error',
+  );
 
-  // Correo electrónico duplicado.
+  // El personaje ya tiene habilidades.
   if (error is ServerException && error.code == '23505') {
     return jsonResponse(
-      {
-        'error': 'Ya existe un usuario con ese correo electrónico.',
-      },
+      {'error': 'Este personaje ya tiene habilidades registradas.'},
       statusCode: 409,
     );
   }
 
-  // Error interno.
+  // El personaje no existe.
+  if (error is ServerException && error.code == '23503') {
+    return jsonResponse(
+      {'error': 'El personaje indicado no existe.'},
+      statusCode: 404,
+    );
+  }
+
   return jsonResponse(
     {'error': 'Error interno del servidor.'},
     statusCode: 500,

@@ -2,12 +2,15 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import 'routes/health_routes.dart';
-import 'routes/user_routes.dart';
+import 'routes/personaje_routes.dart';
+import 'routes/habilidad_routes.dart';
 
-import 'services/users_service.dart';
+import 'services/personajes_service.dart';
+import 'services/habilidades_service.dart';
 
 Handler createHandler({
-  required UsersService usersService,
+  required PersonajesService personajesService,
+  required HabilidadesService habilidadesService,
 }) {
   // Crear el router.
   final router = Router(
@@ -22,9 +25,14 @@ Handler createHandler({
   // Registrar las rutas.
   registerHealthRoutes(router);
 
-  registerUserRoutes(
+  registerPersonajeRoutes(
     router,
-    usersService,
+    personajesService,
+  );
+
+  registerHabilidadRoutes(
+    router,
+    habilidadesService,
   );
 
   // Construir la aplicación Shelf.
